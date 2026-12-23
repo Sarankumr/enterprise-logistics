@@ -1,0 +1,160 @@
+{
+  "info": {
+    "_postman_id": "c9281a04-5820-4e92-bc20-984210a92841",
+    "name": "Enterprise Logistics Management Platform API",
+    "description": "Comprehensive Postman collection covering Authentication, Multi-Modal Shipments, Container Operations, Air Cargo, Procurement PO Workflow, Warehouse Inventory, Document Vault, Billing & Subscriptions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "1. User Login (Super Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.accessToken) {",
+                  "    pm.environment.set('accessToken', json.data.accessToken);",
+                  "    pm.environment.set('refreshToken', json.data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@logistics.io\",\n  \"password\": \"LogisticsPass2026!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "2. Get Current Profile (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "3. Register Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"shipper_test@logistics.io\",\n  \"password\": \"LogisticsPass2026!\",\n  \"firstName\": \"David\",\n  \"lastName\": \"Hassel\",\n  \"role\": \"CUSTOMER\",\n  \"companyName\": \"Hassel Trading Co\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipments & Logistics",
+      "item": [
+        {
+          "name": "List All Shipments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/shipments?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["shipments"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] }
+          }
+        },
+        {
+          "name": "Book Ocean FCL Container Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shippingMethod\": \"CONTAINER_FCL\",\n  \"originCountry\": \"CN\",\n  \"originCity\": \"Ningbo\",\n  \"originAddress\": \"Port of Ningbo Terminal 2\",\n  \"destinationCountry\": \"US\",\n  \"destinationCity\": \"Seattle\",\n  \"destinationAddress\": \"Terminal 18, Port of Seattle\",\n  \"totalWeightKg\": 19200,\n  \"totalVolumeCbm\": 67.5,\n  \"declaredValue\": 110000,\n  \"shippingCost\": 4200,\n  \"containerType\": \"DRY_40FT\",\n  \"carrierLine\": \"CMA CGM\",\n  \"vesselName\": \"CMA CGM Jacques Saade\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/shipments", "host": ["{{baseUrl}}"], "path": ["shipments"] }
+          }
+        },
+        {
+          "name": "Get Live Tracking Timeline",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tracking/TRK-OCN-9021482", "host": ["{{baseUrl}}"], "path": ["tracking", "TRK-OCN-9021482"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Procurement & Purchase Orders",
+      "item": [
+        {
+          "name": "List Purchase Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/procurement/orders", "host": ["{{baseUrl}}"], "path": ["procurement", "orders"] }
+          }
+        },
+        {
+          "name": "Update Purchase Order Status (Approval)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"comment\": \"Approved by Head of Procurement\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/procurement/orders/{{poId}}/status", "host": ["{{baseUrl}}"], "path": ["procurement", "orders", "{{poId}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Warehouse & Inventory",
+      "item": [
+        {
+          "name": "Query Stock Catalog",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/inventory", "host": ["{{baseUrl}}"], "path": ["inventory"] }
+          }
+        },
+        {
+          "name": "Low Stock Threshold Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/inventory/alerts/low-stock", "host": ["{{baseUrl}}"], "path": ["inventory", "alerts", "low-stock"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Executive Analytics",
+      "item": [
+        {
+          "name": "Dashboard KPI Metrics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/dashboard-metrics", "host": ["{{baseUrl}}"], "path": ["reports", "dashboard-metrics"] }
+          }
+        }
+      ]
+    }
+  ]
+}
+
