@@ -84,6 +84,7 @@ uploads/*
 postgres_data/
 redis_data/
 **/prisma/dev.db*
+logistics-backend/data/
 
 # --- Mobile: Expo / React Native / Metro ---
 .expo/

@@ -37,11 +37,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     scheme: slug.replace(/[^a-z0-9]/gi, ''),
-    newArchEnabled: false,
-    splash: {
-      backgroundColor: tenant.light.primary,
-      resizeMode: 'contain',
-    },
     ios: {
       supportsTablet: true,
       bundleIdentifier: process.env.IOS_BUNDLE_ID || tenant.bundleId,
@@ -56,6 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       bundler: 'metro',
       name: appName,
     },
+    plugins: ['expo-asset', 'expo-font'],
     extra: {
       tenantId: tenant.id,
       apiBaseUrl: apiUrl,

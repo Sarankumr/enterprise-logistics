@@ -1,0 +1,26 @@
+{
+  "name": "enterprise-logistics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise Logistics Platform — Backend API, Admin Web Portal, Customer App & Vendor App",
+  "scripts": {
+    "dev": "bash ./start.sh",
+    "start": "bash ./start.sh",
+    "dev:all": "bash ./start.sh --all",
+    "dev:backend": "npm --prefix logistics-backend run dev",
+    "dev:frontend": "npm --prefix logistics-frontend run dev",
+    "dev:customer": "npm --prefix logistics-customer-app run start -- --port 8089",
+    "dev:vendor": "npm --prefix logistics-vendor-app run start -- --port 8090",
+    "dev:mobile": "npm --prefix logistics-mobile run start",
+    "install:all": "npm --prefix logistics-backend install && npm --prefix logistics-frontend install && npm --prefix logistics-customer-app install --legacy-peer-deps && npm --prefix logistics-vendor-app install --legacy-peer-deps",
+    "build": "npm --prefix logistics-backend run build && npm --prefix logistics-frontend run build",
+    "build:backend": "npm --prefix logistics-backend run build",
+    "build:frontend": "npm --prefix logistics-frontend run build",
+    "typecheck:customer": "npm --prefix logistics-customer-app run typecheck",
+    "typecheck:vendor": "npm --prefix logistics-vendor-app run typecheck",
+    "prisma:generate": "npm --prefix logistics-backend run prisma:generate",
+    "prisma:migrate": "npm --prefix logistics-backend run prisma:migrate",
+    "prisma:seed": "npm --prefix logistics-backend run prisma:seed",
+    "prisma:studio": "npm --prefix logistics-backend run prisma:studio"
+  }
+}

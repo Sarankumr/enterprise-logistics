@@ -37,6 +37,7 @@ import reportsRoutes from './modules/reports/reports.routes';
 import auditRoutes from './modules/audit/audit.routes';
 import adminRoutes from './modules/admin/admin.routes';
 import roleRoutes from './modules/role/role.routes';
+import mobileRoutes from './modules/mobile/mobile.routes';
 
 const app = express();
 
@@ -105,6 +106,7 @@ api.use('/reports', reportsRoutes);
 api.use('/audit', auditRoutes);
 api.use('/admin', adminRoutes);
 api.use('/role', roleRoutes);
+api.use('/mobile', mobileRoutes);
 
 app.use(config.apiPrefix, api);
 
