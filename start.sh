@@ -13,20 +13,33 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/logistics-backend"
 FRONTEND_DIR="$ROOT_DIR/logistics-frontend"
+CUSTOMER_DIR="$ROOT_DIR/logistics-customer-app"
+VENDOR_DIR="$ROOT_DIR/logistics-vendor-app"
 MOBILE_DIR="$ROOT_DIR/logistics-mobile"
 
 RUN_MOBILE=false
+RUN_ALL=false
 for arg in "$@"; do
   case "$arg" in
-    --mobile|--all) RUN_MOBILE=true ;;
+    --all) RUN_ALL=true ;;
+    --mobile) RUN_MOBILE=true ;;
     -h|--help)
-      echo "Usage: ./start.sh [--mobile | --all]"
-      echo "  (default)        Start backend (port 5001) and frontend (port 3000)"
-      echo "  --mobile, --all  Also start logistics-mobile (Expo)"
+      echo "Usage: ./start.sh [--all | --mobile]"
+      echo "  (default)  Start backend (5001) and frontend (3000)"
+      echo "  --all      Start backend (5001), frontend (3000), customer app (8089), and vendor app (8090)"
+      echo "  --mobile   Start backend (5001), frontend (3000), and single white-label mobile app (8088)"
       exit 0
       ;;
   esac
 done
+
+# Prefer Node 22 from nvm if installed (required for Expo SDK 58)
+NODE22_BIN="$(ls -d "$HOME/.nvm/versions/node"/v22.*/bin 2>/dev/null | sort -V | tail -n 1 || true)"
+if [ -n "$NODE22_BIN" ]; then
+  EXPO_PATH="$NODE22_BIN:$PATH"
+else
+  EXPO_PATH="$PATH"
+fi
 
 # Colors
 BLUE="\033[0;34m"
@@ -85,8 +98,11 @@ echo -e "  Backend API : ${BLUE}http://localhost:${BACKEND_PORT}/api/v1${RESET}"
 echo -e "  Swagger Docs: ${BLUE}http://localhost:${BACKEND_PORT}/api/docs${RESET}"
 echo -e "  Health Check: ${BLUE}http://localhost:${BACKEND_PORT}/health${RESET}"
 echo -e "  Frontend Web: ${GREEN}http://localhost:${FRONTEND_PORT}${RESET}"
-if [ "$RUN_MOBILE" = true ]; then
-  echo -e "  Mobile App  : ${MAGENTA}Expo Dev Server (logistics-mobile)${RESET}"
+if [ "$RUN_ALL" = true ]; then
+  echo -e "  Customer App: ${MAGENTA}exp://localhost:8089 (logistics-customer-app)${RESET}"
+  echo -e "  Vendor App  : ${YELLOW}exp://localhost:8090 (logistics-vendor-app)${RESET}"
+elif [ "$RUN_MOBILE" = true ]; then
+  echo -e "  Mobile App  : ${MAGENTA}exp://localhost:8088 (logistics-mobile)${RESET}"
 fi
 echo -e "${BOLD}==========================================================${RESET}"
 
@@ -145,11 +161,26 @@ PIDS+=($!)
 ) > >(sed -u "s/^/$(printf "${GREEN}[FRONTEND]${RESET} ")/") 2>&1 &
 PIDS+=($!)
 
-# Optionally start Mobile
-if [ "$RUN_MOBILE" = true ]; then
+# Optionally start Customer + Vendor Apps (--all) or single White-Label App (--mobile)
+if [ "$RUN_ALL" = true ]; then
   (
+    export PATH="$EXPO_PATH"
+    cd "$CUSTOMER_DIR"
+    exec npx expo start --port 8089
+  ) > >(sed -u "s/^/$(printf "${MAGENTA}[CUSTOMER]${RESET} ")/") 2>&1 &
+  PIDS+=($!)
+
+  (
+    export PATH="$EXPO_PATH"
+    cd "$VENDOR_DIR"
+    exec npx expo start --port 8090
+  ) > >(sed -u "s/^/$(printf "${YELLOW}[VENDOR]${RESET} ")/") 2>&1 &
+  PIDS+=($!)
+elif [ "$RUN_MOBILE" = true ]; then
+  (
+    export PATH="$EXPO_PATH"
     cd "$MOBILE_DIR"
-    exec npx expo start
+    exec npx expo start --port 8088
   ) > >(sed -u "s/^/$(printf "${MAGENTA}[MOBILE]${RESET} ")/") 2>&1 &
   PIDS+=($!)
 fi
